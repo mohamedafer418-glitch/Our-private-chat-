@@ -61,10 +61,12 @@ header .x{font-size:.85rem;color:var(--mu)}
 #mn button{padding:6px 8px;font-size:1.25rem;border-radius:8px}
 #rp{display:none;align-items:center;gap:8px;padding:6px 14px;background:var(--pn);border-top:1px solid var(--ln);font-size:.85rem;color:var(--mu)}
 #rp span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#gw{display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--pn);border-top:1px solid var(--ln)}
-#gb{flex:1;min-height:44px;border:1px dashed var(--ac);border-radius:12px;padding:10px 14px;color:var(--mu)}
-#gb:empty::before{content:attr(data-ph)}
-#gb img{max-width:70px}
+#gw{display:none;flex-direction:column;gap:8px;padding:8px 12px;background:var(--pn);border-top:1px solid var(--ln)}
+#gr{display:flex;gap:8px;align-items:center}
+#gr input{flex:1}
+#gg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;max-height:38vh;overflow-y:auto}
+#gg img{width:100%;height:100px;object-fit:cover;border-radius:8px;background:#0B161D;cursor:pointer}
+#gg p{grid-column:1/-1;color:var(--mu);text-align:center;margin:8px 0}
 #ty{height:1.3em;padding:0 14px;font-size:.8rem;color:var(--mu)}
 #toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:.9rem;display:none;z-index:20}
 [hidden]{display:none!important}
@@ -84,7 +86,7 @@ header .x{font-size:.85rem;color:var(--mu)}
   <header><b>محادثتنا</b><button id="pv" title="وضع الخصوصية">👁</button><button id="tt" title="رسائل مؤقتة">⏱</button><button id="vc" title="مكالمة صوتية">📞</button><button id="vv" title="مكالمة فيديو">🎥</button><button class="x" id="out">خروج</button></header>
   <div id="m"></div>
   <div id="ty"></div><div id="stk"></div><div id="rp"><span id="rpt"></span><button id="rc">✕</button></div>
-  <div id="gw"><div id="gb" contenteditable="true" data-ph="اضغط هنا ثم اختر GIF من لوحة المفاتيح"></div><button id="gx">✕</button></div><div class="bar">
+  <div id="gw"><div id="gr"><input id="gq" placeholder="ابحث عن GIF…" autocomplete="off"><button id="gx">✕</button></div><div id="gg"></div><small style="color:var(--mu)">Powered by GIPHY</small></div><div class="bar">
     <button id="sb">😊</button>
     <button id="ab">📎</button><button id="gf" title="GIF من لوحة المفاتيح">🎞</button>
     <textarea id="t" rows="1" placeholder="اكتب رسالة…"></textarea>
@@ -108,6 +110,7 @@ const firebaseConfig = {
   projectId: "our-private-chat-f8fb4",
   appId: "1:886518149769:web:5df90eee7731751945cc58"
 };
+const GIPHY_KEY='PASTE_GIPHY_KEY';
 /* =================================== */
 
 const $=id=>document.getElementById(id),E=new TextEncoder,D=new TextDecoder;
@@ -357,17 +360,28 @@ $('cm').onclick=()=>cst?camOff():camOn().catch(()=>toast('تعذّر فتح ال
 $('fl').onclick=()=>{fac=fac==='user'?'environment':'user';camSrc().catch(()=>toast('تعذّر قلب الكاميرا'))};
 $('ft').onclick=()=>{fi=(fi+1)%FL.length;toast('الفلتر: '+FL[fi][0])};
 
-const GB=$('gb'),closeG=()=>{$('gw').style.display='none';GB.innerHTML=''};
-async function grab(){
-  const im=GB.querySelector('img,video');if(!im)return;
-  const u=im.currentSrc||im.src;GB.innerHTML='';
-  try{const b=await(await fetch(u)).blob();closeG();sendFile(new File([b],'g',{type:b.type||'image/gif'}))}
-  catch{toast('تعذّر قراءة الـ GIF من لوحة المفاتيح')}
+const GG=$('gg'),closeG=()=>{$('gw').style.display='none'};
+async function gifs(q){
+  if(GIPHY_KEY.startsWith('PASTE')){GG.innerHTML='<p>ضع مفتاح Giphy في أعلى الملف أولًا</p>';return}
+  GG.innerHTML='<p>جارٍ التحميل…</p>';
+  try{
+    const u='https://api.giphy.com/v1/gifs/'+(q?'search':'trending')+'?api_key='+GIPHY_KEY+'&limit=24&rating=pg-13'+(q?'&q='+encodeURIComponent(q):'');
+    const r=await(await fetch(u)).json();GG.innerHTML='';
+    if(!r.data||!r.data.length){GG.innerHTML='<p>لا توجد نتائج</p>';return}
+    r.data.forEach(g=>{
+      const im=new Image,f=g.images.fixed_width_small||g.images.fixed_width;
+      im.src=f.url;im.loading='lazy';
+      im.onclick=async()=>{
+        const o=g.images.fixed_width||g.images.original;closeG();toast('جارٍ إرسال الـ GIF…');
+        try{sendFile(new File([await(await fetch(o.url)).blob()],'g.gif',{type:'image/gif'}))}catch{toast('تعذّر تحميل الـ GIF')}
+      };
+      GG.append(im);
+    });
+  }catch{GG.innerHTML='<p>تعذّر الاتصال بـ Giphy</p>'}
 }
-$('gf').onclick=()=>{$('gw').style.display='flex';GB.focus()};
+$('gf').onclick=()=>{$('gw').style.display='flex';gifs('')};
 $('gx').onclick=closeG;
-new MutationObserver(grab).observe(GB,{childList:true,subtree:true});
-GB.onpaste=e=>{const f=e.clipboardData&&e.clipboardData.files[0];if(f){e.preventDefault();closeG();sendFile(f)}};
+let gt;$('gq').oninput=e=>{clearTimeout(gt);gt=setTimeout(()=>gifs(e.target.value.trim()),450)};
 
 let pvOn=localStorage.pv==='1';
 const setPv=()=>{M.classList.toggle('priv',pvOn);$('pv').textContent=pvOn?'🙈':'👁';localStorage.pv=pvOn?1:0;M.querySelectorAll('.rv').forEach(b=>b.classList.remove('rv'))};
