@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1B24"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>محادثتنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E1B24;--pn:#14262F;--ln:#25404C;--tx:#E6EEF0;--mu:#8FA6AE;--ac:#3DD6B0;--ai:#062A22;--rd:#FF6B5E}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font-family:Tajawal,"Segoe UI",Tahoma,sans-serif;display:flex;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
+input,textarea{font:inherit;color:var(--tx);background:#0B161D;border:1px solid var(--ln);border-radius:12px;padding:12px 14px;width:100%}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#login{margin:auto;width:min(380px,92%);background:var(--pn);border:1px solid var(--ln);border-radius:18px;padding:22px}
+#login h1{margin:0 0 4px;font-size:1.7rem}
+#login p{color:var(--mu);margin:0 0 16px}
+#login input{margin-bottom:10px}
+.pri{width:100%;background:var(--ac);color:var(--ai);font-weight:800;border-radius:12px;padding:13px}
+#err{color:var(--rd);min-height:1.5em;margin:8px 0 0;font-size:.9rem}
+#app{display:none;flex:1;min-height:0;flex-direction:column}
+header{display:flex;align-items:center;gap:6px;padding:10px 14px;background:var(--pn);border-bottom:1px solid var(--ln)}
+header b{flex:1;font-size:1.1rem}
+header button{font-size:1.3rem;padding:6px 10px;border-radius:10px}
+header .x{font-size:.85rem;color:var(--mu)}
+#m{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.b{max-width:80%;padding:8px 12px;border-radius:16px;word-break:break-word;white-space:pre-wrap;unicode-bidi:plaintext}
+.b.me{align-self:flex-start;background:var(--ac);color:var(--ai);border-end-start-radius:4px}
+.b.th{align-self:flex-end;background:var(--pn);border:1px solid var(--ln);border-end-end-radius:4px}
+.b.s{background:none;border:0;font-size:4rem;line-height:1.1;padding:0}
+.b img{max-width:100%;border-radius:10px;display:block}
+.b audio{max-width:100%;height:40px}
+.b small{display:block;font-size:.7rem;opacity:.65;margin-top:3px}
+#stk{display:none;grid-template-columns:repeat(8,1fr);gap:2px;background:var(--pn);border-top:1px solid var(--ln);padding:8px}
+#stk.on{display:grid}
+#stk button{font-size:1.9rem;padding:4px;border-radius:8px}
+.bar{display:flex;align-items:flex-end;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--pn);border-top:1px solid var(--ln)}
+.bar textarea{resize:none;max-height:110px;height:44px;padding:10px 14px}
+.bar button{font-size:1.4rem;height:44px;min-width:44px;border-radius:50%}
+#act{background:var(--ac);color:var(--ai)}
+#act.rec{background:var(--rd);color:#fff}
+#ring{position:fixed;top:env(safe-area-inset-top);inset-inline:0;z-index:5;background:var(--pn);border-bottom:2px solid var(--ac);padding:12px 14px;display:flex;align-items:center;gap:8px}
+#ring span{flex:1;font-weight:700}
+#ring button{padding:8px 14px;border-radius:10px;font-weight:700}
+#call{position:fixed;inset:0;z-index:9;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+#lv{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-start:14px;width:28vw;max-width:140px;border-radius:12px;border:2px solid var(--ln);background:#111;transform:scaleX(-1)}
+#cs{position:relative;color:#fff;text-shadow:0 1px 4px #000;margin-bottom:12px;font-weight:700}
+#hang{background:var(--rd);width:64px;height:64px;border-radius:50%;font-size:1.6rem}
+#cbar{position:relative;display:flex;gap:22px;align-items:center;margin-bottom:calc(30px + env(safe-area-inset-bottom))}
+.cb{width:52px;height:52px;border-radius:50%;background:#ffffff33;font-size:1.3rem}
+.q{border-inline-start:3px solid currentColor;opacity:.75;padding:0 8px;margin-bottom:4px;font-size:.85rem;max-height:3.2em;overflow:hidden}
+.rx{font-size:.9rem;margin-top:2px}
+#mn{position:fixed;z-index:8;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:4px;display:none;flex-wrap:wrap;max-width:270px;box-shadow:0 6px 20px #0008}
+#mn button{padding:6px 8px;font-size:1.25rem;border-radius:8px}
+#rp{display:none;align-items:center;gap:8px;padding:6px 14px;background:var(--pn);border-top:1px solid var(--ln);font-size:.85rem;color:var(--mu)}
+#rp span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ty{height:1.3em;padding:0 14px;font-size:.8rem;color:var(--mu)}
+#toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:.9rem;display:none;z-index:20}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<section id="login">
+  <h1>محادثتنا</h1>
+  <p>مشفّرة من طرف إلى طرف. الكود المشترك هو المفتاح.</p>
+  <input id="n" placeholder="اسمك" autocomplete="off">
+  <input id="c" type="password" placeholder="الكود السري المشترك" autocomplete="off">
+  <button class="pri" id="go">دخول</button>
+  <div id="err"></div>
+</section>
+
+<section id="app">
+  <header><b>محادثتنا</b><button id="tt" title="رسائل مؤقتة">⏱</button><button id="vc" title="مكالمة صوتية">📞</button><button id="vv" title="مكالمة فيديو">🎥</button><button class="x" id="out">خروج</button></header>
+  <div id="m"></div>
+  <div id="ty"></div><div id="stk"></div><div id="rp"><span id="rpt"></span><button id="rc">✕</button></div>
+  <div class="bar">
+    <button id="sb">😊</button>
+    <button id="ab">📎</button>
+    <textarea id="t" rows="1" placeholder="اكتب رسالة…"></textarea>
+    <button id="act">🎤</button>
+  </div>
+  <input type="file" id="file" accept="image/*" hidden>
+</section>
+
+<div id="ring" hidden><span id="rt"></span><button id="ok" style="background:var(--ac);color:var(--ai)">قبول</button><button id="no" style="background:var(--rd)">رفض</button></div>
+<div id="call" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div id="cs"></div><div id="cbar"><button class="cb" id="mu">🎙️</button><button id="hang">📵</button><button class="cb" id="fl">🔄</button></div></div>
+<div id="mn"></div><div id="toast"></div>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,addDoc,query,orderBy,limit,onSnapshot,doc,setDoc,updateDoc,deleteDoc} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== ضع إعدادات Firebase هنا ===== */
+const firebaseConfig = {
+  apiKey: "PASTE",
+  authDomain: "PASTE",
+  projectId: "PASTE",
+  appId: "PASTE"
+};
+/* =================================== */
+
+const $=id=>document.getElementById(id),E=new TextEncoder,D=new TextDecoder;
+const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const uid=localStorage.uid||(localStorage.uid=crypto.randomUUID());
+let db,key,rid;
+function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2800)}
+
+/* ---------- التشفير ---------- */
+async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,E.encode(JSON.stringify(o)));const a=new Uint8Array(12+ct.byteLength);a.set(iv);a.set(new Uint8Array(ct),12);return b64(a)}
+async function dec(s){const a=unb(s);return JSON.parse(D.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(0,12)},key,a.slice(12))))}
+
+/* ---------- الدخول ---------- */
+async function login(){
+  const n=$('n').value.trim(),c=$('c').value;
+  if(firebaseConfig.apiKey==='PASTE')return $('err').textContent='ضع إعدادات Firebase في أعلى الملف أولًا';
+  if(!n||c.length<4)return $('err').textContent='اكتب اسمك وكودًا من 4 أحرف على الأقل';
+  $('go').disabled=true;$('go').textContent='جارٍ الفتح…';$('err').textContent='';
+  try{
+    const base=await crypto.subtle.importKey('raw',E.encode(c),'PBKDF2',false,['deriveKey']);
+    key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:E.encode('private-chat-v1'),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    rid=[...new Uint8Array(await crypto.subtle.digest('SHA-256',E.encode('room:'+c)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);
+    db=getFirestore(initializeApp(firebaseConfig));
+    localStorage.n=n;localStorage.c=c;
+    $('login').style.display='none';$('app').style.display='flex';
+    listen();listenCalls();typingListen();setInterval(sweep,20000);
+  }catch(e){$('err').textContent='تعذّر الدخول: '+e.message}
+  $('go').disabled=false;$('go').textContent='دخول';
+}
+$('go').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();login()};
+$('c').onkeydown=e=>e.key==='Enter'&&login();
+$('out').onclick=()=>{localStorage.removeItem('c');location.reload()};
+$('n').value=localStorage.n||'';$('c').value=localStorage.c||'';
+if(localStorage.c&&localStorage.n)login();
+
+/* ---------- الرسائل ---------- */
+const M=$('m'),els={};
+let reply=null,first=true;
+const TT=[0,36e5,864e5],TL=['معطّلة','تختفي بعد ساعة','تختفي بعد 24 ساعة'];
+let ti=+localStorage.ti||0;
+async function send(k,v){
+  try{
+    const o={k,v};if(reply)o.r=reply;
+    const x={t:Date.now(),u:uid,d:await enc(o)};if(TT[ti])x.x=Date.now()+TT[ti];
+    reply=null;$('rp').style.display='none';
+    await addDoc(collection(db,'rooms',rid,'m'),x);
+  }catch(e){toast('تعذّر الإرسال (الملف كبير أو لا يوجد اتصال)')}
+}
+const PV={stk:v=>v,img:()=>'📷 صورة',gif:()=>'GIF',aud:()=>'🎤 رسالة صوتية',text:v=>v.slice(0,60)};
+async function showRx(el,x){
+  if(!el)return;let rx=el.querySelector('.rx');
+  if(!rx){rx=document.createElement('div');rx.className='rx';el.append(rx)}
+  const a=[];for(const k in x)if(k.startsWith('r_'))try{a.push(await dec(x[k]))}catch{}
+  rx.textContent=a.join(' ');
+}
+function listen(){
+  onSnapshot(query(collection(db,'rooms',rid,'m'),orderBy('t'),limit(100)),s=>{
+    s.docChanges().forEach(ch=>{
+      const id=ch.doc.id,x=ch.doc.data();
+      if(ch.type==='removed'){if(els[id]){els[id].remove();delete els[id]}return}
+      if(ch.type==='modified'){showRx(els[id],x);return}
+      if(x.x&&x.x<Date.now()){if(x.u===uid)deleteDoc(ch.doc.ref).catch(()=>{});return}
+      const el=document.createElement('div');el.className='b '+(x.u===uid?'me':'th');
+      Object.assign(el.dataset,{id,u:x.u,x:x.x||''});els[id]=el;M.append(el);
+      if(!first&&x.u!==uid&&document.hidden)notify('🔒 رسالة جديدة');
+      dec(x.d).then(({k,v,r})=>{
+        if(r){const q=document.createElement('div');q.className='q';q.textContent=r;el.append(q)}
+        const c=document.createElement('div');el.append(c);
+        if(k==='text')c.textContent=v;
+        else if(k==='stk'){el.classList.add('s');c.textContent=v}
+        else if(k==='img'||k==='gif'){const i=new Image;i.onload=()=>M.scrollTop=M.scrollHeight;i.src=v;c.append(i)}
+        else if(k==='aud'){const a=document.createElement('audio');a.controls=true;a.src=v;c.append(a)}
+        el.dataset.p=(PV[k]||(()=>''))(v);
+      }).catch(()=>el.textContent='🔒 تعذّر فك التشفير').finally(()=>{
+        const t=document.createElement('small');t.textContent=new Date(x.t).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});el.append(t);
+        showRx(el,x);M.scrollTop=M.scrollHeight});
+    });
+    first=false;
+  });
+}
+function sweep(){for(const id in els){const e=els[id],x=+e.dataset.x;if(x&&x<Date.now()){if(e.dataset.u===uid)deleteDoc(doc(db,'rooms',rid,'m',id)).catch(()=>{});e.remove();delete els[id]}}}
+
+/* ---------- الإدخال ---------- */
+const T=$('t'),A=$('act');
+const upd=()=>{if(!rec)A.textContent=T.value.trim()?'➤':'🎤';T.style.height='44px';T.style.height=Math.min(T.scrollHeight,110)+'px'};
+T.oninput=()=>{upd();typing()};
+T.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();A.click()}};
+A.onclick=()=>{const v=T.value.trim();if(v){send('text',v);T.value='';upd()}else mic()};
+
+['😂','😍','🥹','😎','🤝','❤️','🔥','👍','🎉','😴','🤔','🙏','💪','🌱','☕','✨'].forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{send('stk',e);$('stk').classList.remove('on')};$('stk').append(b)});
+$('sb').onclick=()=>$('stk').classList.toggle('on');
+
+const rd=f=>new Promise(r=>{const x=new FileReader;x.onload=()=>r(x.result);x.readAsDataURL(f)});
+const shrink=f=>new Promise(r=>{const i=new Image;i.onload=()=>{const s=Math.min(1,1000/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*s;c.height=i.height*s;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.65))};i.src=URL.createObjectURL(f)});
+$('ab').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.type==='image/gif'){if(f.size>350e3)return toast('ملف GIF كبير، الحد 350 كيلوبايت');return send('gif',await rd(f))}
+  send('img',await shrink(f))};
+
+let rec,chunks,tm;
+async function mic(){
+  if(rec){rec.stop();return}
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({audio:true});
+    chunks=[];rec=new MediaRecorder(s,{audioBitsPerSecond:24000});
+    rec.ondataavailable=e=>chunks.push(e.data);
+    rec.onstop=async()=>{s.getTracks().forEach(t=>t.stop());clearTimeout(tm);const b=new Blob(chunks,{type:rec.mimeType});rec=null;A.classList.remove('rec');upd();
+      if(b.size<350e3)send('aud',await rd(b));else toast('التسجيل طويل جدًا')};
+    rec.start();A.classList.add('rec');A.textContent='■';tm=setTimeout(()=>rec&&rec.stop(),45000);
+  }catch{toast('لا يوجد إذن للميكروفون')}
+}
+
+/* ---------- المكالمات (WebRTC) ---------- */
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+let pc,ls,cref,unsubs=[],pend=[],inc=null;
+async function media(v){
+  ls=await navigator.mediaDevices.getUserMedia({audio:true,video:v?{facingMode:'user'}:false});
+  $('lv').srcObject=ls;$('lv').hidden=!v;$('fl').hidden=!v;$('mu').textContent='🎙️';
+  pc=new RTCPeerConnection(ICE);ls.getTracks().forEach(t=>pc.addTrack(t,ls));
+  pc.ontrack=e=>$('rv').srcObject=e.streams[0];
+  pc.onconnectionstatechange=()=>{const s=pc&&pc.connectionState;$('cs').textContent={connected:'متصل',connecting:'جارٍ الاتصال…',failed:'فشل الاتصال'}[s]||$('cs').textContent;if(s==='failed'){toast('فشل الاتصال بين الجهازين');hang(true)}};
+  $('call').hidden=false;
+}
+const addC=async c=>{if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(c)}catch{}}else pend.push(c)};
+const flush=async()=>{for(const c of pend.splice(0))await addC(c)};
+function cands(mine,theirs){
+  pc.onicecandidate=e=>e.candidate&&addDoc(collection(cref,mine),e.candidate.toJSON());
+  unsubs.push(onSnapshot(collection(cref,theirs),s=>s.docChanges().forEach(c=>c.type==='added'&&addC(c.doc.data()))));
+}
+function watch(caller){
+  unsubs.push(onSnapshot(cref,async s=>{const d=s.data();if(!d||!pc)return;
+    if(d.end)return hang(false);
+    if(caller&&d.answer&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d.answer);flush()}}));
+}
+async function startCall(v){
+  if(pc)return;
+  try{
+    cref=doc(collection(db,'rooms',rid,'calls'));
+    await media(v);cands('a','b');
+    const o=await pc.createOffer();await pc.setLocalDescription(o);
+    await setDoc(cref,{u:uid,v,t:Date.now(),offer:{type:o.type,sdp:o.sdp}});
+    $('cs').textContent='جارٍ الاتصال…';watch(true);
+  }catch{toast('تعذّر بدء المكالمة (تحقق من الأذونات)');hang(false)}
+}
+async function accept(){
+  const s=inc;inc=null;$('ring').hidden=true;if(!s||pc)return;const d=s.data();
+  try{
+    cref=s.ref;await media(d.v);cands('b','a');
+    await pc.setRemoteDescription(d.offer);
+    const a=await pc.createAnswer();await pc.setLocalDescription(a);
+    await updateDoc(cref,{answer:{type:a.type,sdp:a.sdp}});
+    await flush();watch(false);
+  }catch{toast('تعذّر قبول المكالمة');hang(true)}
+}
+function hang(sendEnd){
+  unsubs.splice(0).forEach(u=>u());
+  if(sendEnd&&cref)updateDoc(cref,{end:true}).catch(()=>{});
+  ls&&ls.getTracks().forEach(t=>t.stop());pc&&pc.close();
+  pc=ls=cref=null;pend=[];$('rv').srcObject=$('lv').srcObject=null;$('call').hidden=true;
+}
+function listenCalls(){
+  onSnapshot(query(collection(db,'rooms',rid,'calls'),orderBy('t','desc'),limit(1)),s=>s.docChanges().forEach(ch=>{
+    const d=ch.doc.data();if(d.u===uid)return;
+    if(d.end||d.answer){if(inc&&inc.id===ch.doc.id){inc=null;$('ring').hidden=true}return}
+    if(ch.type==='added'&&!pc&&Date.now()-d.t<40000){inc=ch.doc;$('rt').textContent=d.v?'🎥 مكالمة فيديو واردة':'📞 مكالمة صوتية واردة';$('ring').hidden=false;if(document.hidden)notify('📞 مكالمة واردة')}
+  }));
+}
+$('vc').onclick=()=>startCall(false);
+$('vv').onclick=()=>startCall(true);
+$('ok').onclick=accept;
+$('no').onclick=()=>{if(inc)updateDoc(inc.ref,{end:true}).catch(()=>{});inc=null;$('ring').hidden=true};
+$('hang').onclick=()=>hang(true);
+/* ---------- القائمة والكتم والكتابة والإشعارات ---------- */
+const mn=$('mn');
+const mk=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{f(mn.dataset.id);mn.style.display='none'};mn.append(b);return b};
+['❤️','😂','👍','🔥','🙏'].forEach(e=>mk(e,async id=>{try{await updateDoc(doc(db,'rooms',rid,'m',id),{['r_'+uid]:await enc(e)})}catch{toast('تعذّر التفاعل')}}));
+mk('💬',id=>{reply=els[id].dataset.p;$('rpt').textContent=reply;$('rp').style.display='flex';T.focus()});
+const dl=mk('🗑',id=>deleteDoc(doc(db,'rooms',rid,'m',id)).catch(()=>toast('تعذّر الحذف')));
+M.onclick=e=>{
+  const b=e.target.closest('.b');
+  if(!b||e.target.tagName==='AUDIO'){mn.style.display='none';return}
+  mn.dataset.id=b.dataset.id;dl.hidden=b.dataset.u!==uid;mn.style.display='flex';
+  const r=b.getBoundingClientRect();
+  mn.style.top=Math.max(64,r.top-mn.offsetHeight-6)+'px';
+  mn.style.left=Math.max(8,Math.min(innerWidth-mn.offsetWidth-8,r.left))+'px';
+};
+$('rc').onclick=()=>{reply=null;$('rp').style.display='none'};
+
+$('tt').style.opacity=ti?1:.5;
+$('tt').onclick=()=>{ti=(ti+1)%3;localStorage.ti=ti;$('tt').style.opacity=ti?1:.5;toast('الرسائل المؤقتة: '+TL[ti])};
+
+let lt=0,tyT;
+function typing(){if(Date.now()-lt<2500)return;lt=Date.now();setDoc(doc(db,'rooms',rid,'s',uid),{t:lt}).catch(()=>{})}
+function typingListen(){onSnapshot(collection(db,'rooms',rid,'s'),s=>s.docChanges().forEach(ch=>{
+  if(ch.doc.id===uid||Date.now()-ch.doc.data().t>6000)return;
+  $('ty').textContent='يكتب الآن…';clearTimeout(tyT);tyT=setTimeout(()=>$('ty').textContent='',4000)}))}
+
+$('mu').onclick=()=>{const t=ls&&ls.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('mu').textContent=t.enabled?'🎙️':'🔇'};
+let fac='user';
+$('fl').onclick=async()=>{
+  const ot=ls&&ls.getVideoTracks()[0];if(!ot)return;
+  try{
+    fac=fac==='user'?'environment':'user';ot.stop();
+    const n=(await navigator.mediaDevices.getUserMedia({video:{facingMode:fac}})).getVideoTracks()[0];
+    ls.removeTrack(ot);ls.addTrack(n);
+    await pc.getSenders().find(x=>x.track===ot).replaceTrack(n);
+    $('lv').style.transform=fac==='user'?'scaleX(-1)':'none';
+  }catch{toast('تعذّر قلب الكاميرا')}
+};
+
+function notify(t){
+  if(!window.Notification||Notification.permission!=='granted'||!navigator.serviceWorker)return;
+  navigator.serviceWorker.getRegistration().then(r=>r&&r.showNotification(t,{icon:'icon-192.png',tag:'chat'})).catch(()=>{});
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
