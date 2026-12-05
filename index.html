@@ -741,12 +741,14 @@ function armTo(){
   clearTimeout(cto);
   cto=setTimeout(()=>{if(pc&&pc.connectionState!=='connected'){toast('لم يكتمل الاتصال بسبب الشبكة. شغّل 🧪 فحص الاتصال من ⋮');hang(true)}},25000);
 }
-function setTurn(){
+async function setTurn(){
   const u=prompt('اسم مستخدم TURN (الصقه من موقع ExpressTURN)، أو اتركه فارغًا للعودة للافتراضي');
   if(u===null)return;
   if(!u.trim()){localStorage.removeItem('tu');localStorage.removeItem('tc');return toast('عاد للإعداد الافتراضي')}
   const c=prompt('كلمة مرور TURN (الصقها كما هي)');if(!c)return;
-  localStorage.tu=u.trim();localStorage.tc=c.trim();toast('تم الحفظ. شغّل 🧪 فحص الاتصال');
+  localStorage.tu=u.trim();localStorage.tc=c.trim();turnCfg={u:u.trim(),c:c.trim()};
+  try{await setDoc(turnRef(),{d:await enc(turnCfg)})}catch{}
+  toast('تم الحفظ لكل الأجهزة. شغّل 🧪 فحص الاتصال');
 }
 $('lr').onclick=()=>{if(confirm('سيُلغى القفل وتُسجَّل خروجك، وستحتاج لإعادة إدخال الكود السري. متابعة؟')){localStorage.removeItem('pin');localStorage.removeItem('c');location.reload()}};
 const QP=[['اقتصادية',1280,720,15,1e6,'motion'],['متوازنة',1280,720,30,2.5e6,'motion'],['عالية — للفيديو',1920,1080,30,5e6,'motion'],['نص حاد',1920,1080,10,2e6,'detail']];
