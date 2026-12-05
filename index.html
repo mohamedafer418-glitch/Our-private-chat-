@@ -321,7 +321,7 @@ async function media(v,caller){
     clearInterval(mt);mt=setInterval(()=>{an.getByteFrequencyData(d);$('mu').style.boxShadow=d.reduce((a,b)=>a+b,0)/d.length>12?'0 0 0 4px var(--ac)':'none'},150)}catch{}
   pc=new RTCPeerConnection(await ice());ls.getTracks().forEach(t=>pc.addTrack(t,ls));
   if(caller)pc.addTransceiver('video',{direction:'sendrecv',streams:[ls]});
-  rs=new MediaStream();$('rv').srcObject=rs;pc.ontrack=e=>{rs.addTrack(e.track);if(e.track.kind==='video'&&'jitterBufferTarget' in e.receiver)e.receiver.jitterBufferTarget=0;$('rv').play().catch(()=>{})};
+  rs=new MediaStream();$('rv').srcObject=rs;pc.ontrack=e=>{rs.addTrack(e.track);$('rv').play().catch(()=>{})};
   pc.onconnectionstatechange=()=>{const s=pc&&pc.connectionState;$('cs').textContent={connected:'متصل',connecting:'جارٍ الاتصال…',failed:'فشل الاتصال'}[s]||$('cs').textContent;if(s==='connected'){clearTimeout(cto);ringStop();chime();tune();stats()}if(s==='failed'){toast('فشل الاتصال. شغّل 🧪 فحص الاتصال من القائمة ⋮');hang(true)}};
   $('call').hidden=false;$('mu').textContent='🎙️';$('cm').textContent='📷';$('lv').hidden=true;$('fl').hidden=true;$('ft').hidden=true;
 }
@@ -549,7 +549,7 @@ $('sp').onclick=()=>{
 /* ---------- أمان، أذونات، مفكرة، تثبيت، بحث، نسخة احتياطية ---------- */
 async function ice(){
   const b={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-  b.iceServers.push(...TURN_SERVERS.map(v=>localStorage.tu?{...v,username:localStorage.tu,credential:localStorage.tc}:v),{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
+  b.iceServers.push(...TURN_SERVERS.map(v=>localStorage.tu?{...v,username:localStorage.tu,credential:localStorage.tc}:v),{urls:['turn:turn.anyfirewall.com:443?transport=tcp'],username:'webrtc',credential:'webrtc'},{urls:['turn:freestun.net:3478'],username:'free',credential:'free'});
   if(!TURN_URL)return b;
   try{return{iceServers:[...b.iceServers,...await(await fetch(TURN_URL)).json()]}}catch{return b}
 }
@@ -706,7 +706,7 @@ function castListen(){
   });
 }
 function closeCast(){
-  vun.splice(0).forEach(u=>u());vpc&&vpc.close();vpc=null;$('cvv').srcObject=null;$('cv').hidden=true;R1.reset();
+  vun.splice(0).forEach(u=>u());vpc&&vpc.close();vpc=null;$('cvv').srcObject=null;$('cv').hidden=true;R1.reset();$('cx').textContent='✕ إغلاق';
   if(cinfo&&cinfo.live&&cinfo.u!==uid)$('cn').hidden=false;
 }
 $('cx').onclick=closeCast;
@@ -714,8 +714,8 @@ $('cw').onclick=async()=>{
   const d=cinfo;if(!d||!d.live)return;
   closeCast();$('cn').hidden=true;$('cv').hidden=false;
   const jt=now(),od=doc(castRef(),'o',d.t+'_'+uid+'_'+jt),p=new RTCPeerConnection(await ice()),r2=new MediaStream(),q=[];
-  vpc=p;$('cvv').srcObject=r2;clearTimeout(cto2);cto2=setTimeout(()=>{if(vpc===p&&p.connectionState!=='connected'){toast('لم يصل البث. غالبًا خادم TURN لا يعمل، شغّل 🧪 فحص الاتصال من ⋮');closeCast()}},25000);p.onconnectionstatechange=()=>{if(p.connectionState==='connected')clearTimeout(cto2)};
-  p.ontrack=e=>{r2.addTrack(e.track);if(e.track.kind==='video'&&'jitterBufferTarget' in e.receiver)e.receiver.jitterBufferTarget=0;$('cvv').play().catch(()=>{})};
+  vpc=p;$('cvv').srcObject=r2;clearTimeout(cto2);cto2=setTimeout(()=>{if(vpc===p&&p.connectionState!=='connected'){toast('لم يصل البث. غالبًا خادم TURN لا يعمل، شغّل 🧪 فحص الاتصال من ⋮');closeCast()}},25000);p.onconnectionstatechange=()=>{$('cx').textContent='✕ إغلاق · '+p.connectionState;if(p.connectionState==='connected')clearTimeout(cto2)};
+  p.ontrack=e=>{r2.addTrack(e.track);$('cvv').play().catch(()=>{})};
   p.onicecandidate=e=>e.candidate&&addDoc(collection(od,'b'),e.candidate.toJSON());
   vun.push(onSnapshot(od,async s=>{
     const o=s.data();if(!o||!o.offer||p.remoteDescription)return;
@@ -750,7 +750,7 @@ function setTurn(){
 }
 $('lr').onclick=()=>{if(confirm('سيُلغى القفل وتُسجَّل خروجك، وستحتاج لإعادة إدخال الكود السري. متابعة؟')){localStorage.removeItem('pin');localStorage.removeItem('c');location.reload()}};
 const QP=[['اقتصادية',1280,720,15,1e6,'motion'],['متوازنة',1280,720,30,2.5e6,'motion'],['عالية — للفيديو',1920,1080,30,5e6,'motion'],['نص حاد',1920,1080,10,2e6,'detail']];
-let qi=localStorage.qi===undefined?2:+localStorage.qi;
+let qi=localStorage.qi===undefined?1:+localStorage.qi;
 const dispC=()=>{const d=QP[qi];return{video:{frameRate:{ideal:d[3],max:d[3]},width:{ideal:d[1],max:d[1]},height:{ideal:d[2],max:d[2]}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},suppressLocalAudioPlayback:true}};
 function setQ(){
   qi=(qi+1)%QP.length;localStorage.qi=qi;const d=QP[qi];toast('جودة البث: '+d[0]);
