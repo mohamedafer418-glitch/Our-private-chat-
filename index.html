@@ -125,7 +125,7 @@ body.ringing{animation:bf 1s infinite}
 
 <div id="ring" hidden><span id="rt"></span><button id="ok" style="background:var(--ac);color:var(--ai)">قبول</button><button id="no" style="background:var(--rd)">رفض</button></div>
 <div id="call" hidden><button id="mz" title="تصغير">⤓</button><button id="hm">📵</button><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div id="cs"></div><div id="cbar"><button class="cb" id="mu">🎙️</button><button class="cb" id="sp">🔈</button><button class="cb" id="ss" hidden>🖥</button><button class="cb" id="cm">📷</button><button id="hang">📵</button><button class="cb" id="fl" hidden>🔄</button><button class="cb" id="ft" hidden>🎨</button></div></div>
-<div id="mm"></div><div id="nt" hidden><div id="nh"><b>📝 المفكرة المشتركة</b><button id="nx">✕</button></div><textarea id="na" placeholder="اكتبا هنا ما تريدان تذكّره…"></textarea></div><div id="lk" hidden><h2>🔒</h2><input id="lp" type="password" inputmode="numeric" placeholder="رمز PIN"><button class="pri" id="lb">فتح</button><div id="le" style="color:var(--rd)"></div></div><div id="mn"></div><div id="toast"></div>
+<div id="mm"></div><div id="nt" hidden><div id="nh"><b>📝 المفكرة المشتركة</b><button id="nx">✕</button></div><textarea id="na" placeholder="اكتبا هنا ما تريدان تذكّره…"></textarea></div><div id="lk" hidden><h2>🔒</h2><input id="lp" type="password" autocomplete="off" placeholder="رمز PIN"><button class="pri" id="lb">فتح</button><div id="le" style="color:var(--rd)"></div></div><div id="mn"></div><div id="toast"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -173,7 +173,7 @@ async function login(){
   $('go').disabled=false;$('go').textContent='دخول';
 }
 $('go').onclick=()=>{if(window.Notification&&Notification.permission==='default')Notification.requestPermission();login()};
-$('c').onkeydown=e=>e.key==='Enter'&&login();
+$('c').onkeydown=e=>{if(e.key==='Enter')login()};
 $('out').onclick=()=>{localStorage.removeItem('c');location.reload()};
 $('n').value=localStorage.n||'';$('c').value=localStorage.c||'';
 if(localStorage.c&&localStorage.n)login();
@@ -537,7 +537,7 @@ let away=0;
 const lockNow=()=>{if(localStorage.pin){$('lk').hidden=false;$('lp').value='';$('le').textContent=''}};
 lockNow();
 $('lb').onclick=async()=>{if(await sha('pin:'+$('lp').value)===localStorage.pin)$('lk').hidden=true;else $('le').textContent='رمز خاطئ'};
-$('lp').onkeydown=e=>e.key==='Enter'&&$('lb').click();
+$('lp').onkeydown=e=>{if(e.key==='Enter')$('lb').click()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lockNow()});
 async function setPin(){
   const p=prompt('اكتب رمز PIN جديدًا (4 أرقام على الأقل)، أو اتركه فارغًا لإلغاء القفل');
