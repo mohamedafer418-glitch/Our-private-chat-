@@ -99,6 +99,12 @@ body.ringing{animation:bf 1s infinite}
 #cv{position:fixed;inset:0;z-index:11;background:#000;display:flex;align-items:center;justify-content:center}
 #cvv{width:100%;height:100%;object-fit:contain}
 #cx{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;background:#0009;border-radius:20px;padding:8px 14px;color:#fff}
+#cvv,#rv{transform:rotate(var(--r,0deg)) scaleX(var(--m,1))}
+.sw{position:absolute!important;inset:auto!important;top:50%;left:50%;width:100vh!important;height:100vw!important;margin:-50vw 0 0 -50vh!important}
+#cb3{position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));inset-inline:0;display:flex;justify-content:center;gap:10px}
+#cb3 button{background:#0009;border-radius:20px;padding:8px 14px;color:#fff}
+#rr{position:absolute;top:calc(64px + env(safe-area-inset-top));inset-inline-end:14px;z-index:2;font-size:1.1rem;background:#0008;border-radius:50%;width:40px;height:40px}
+#call.mini #rr{display:none}
 #ty{height:1.3em;padding:0 14px;font-size:.8rem;color:var(--mu)}
 #toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:.9rem;display:none;z-index:20}
 [hidden]{display:none!important}
@@ -128,8 +134,8 @@ body.ringing{animation:bf 1s infinite}
 </section>
 
 <div id="ring" hidden><span id="rt"></span><button id="ok" style="background:var(--ac);color:var(--ai)">قبول</button><button id="no" style="background:var(--rd)">رفض</button></div>
-<div id="call" hidden><button id="mz" title="تصغير">⤓</button><button id="hm">📵</button><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div id="cs"></div><div id="cbar"><button class="cb" id="mu">🎙️</button><button class="cb" id="sp">🔈</button><button class="cb" id="ss" hidden>🖥</button><button class="cb" id="cm">📷</button><button id="hang">📵</button><button class="cb" id="fl" hidden>🔄</button><button class="cb" id="ft" hidden>🎨</button></div></div>
-<div id="mm"></div><div id="cv" hidden><video id="cvv" autoplay playsinline></video><button id="cx">✕ إغلاق</button></div><div id="nt" hidden><div id="nh"><b>📝 المفكرة المشتركة</b><button id="nx">✕</button></div><textarea id="na" placeholder="اكتبا هنا ما تريدان تذكّره…"></textarea></div><div id="lk" hidden><h2>🔒</h2><input id="lp" type="password" autocomplete="off" placeholder="رمز PIN"><button class="pri" id="lb">فتح</button><div id="le" style="color:var(--rd)"></div><button id="lr">إلغاء القفل (يتطلب إعادة إدخال الكود السري)</button></div><div id="mn"></div><div id="toast"></div>
+<div id="call" hidden><button id="mz" title="تصغير">⤓</button><button id="rr" title="تدوير">🔄</button><button id="hm">📵</button><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div id="cs"></div><div id="cbar"><button class="cb" id="mu">🎙️</button><button class="cb" id="sp">🔈</button><button class="cb" id="ss" hidden>🖥</button><button class="cb" id="cm">📷</button><button id="hang">📵</button><button class="cb" id="fl" hidden>🔄</button><button class="cb" id="ft" hidden>🎨</button></div></div>
+<div id="mm"></div><div id="cv" hidden><video id="cvv" autoplay playsinline></video><button id="cx">✕ إغلاق</button><div id="cb3"><button id="cr">🔄 تدوير</button><button id="cmr">↔ عكس</button><button id="cf">⛶</button></div></div><div id="nt" hidden><div id="nh"><b>📝 المفكرة المشتركة</b><button id="nx">✕</button></div><textarea id="na" placeholder="اكتبا هنا ما تريدان تذكّره…"></textarea></div><div id="lk" hidden><h2>🔒</h2><input id="lp" type="password" autocomplete="off" placeholder="رمز PIN"><button class="pri" id="lb">فتح</button><div id="le" style="color:var(--rd)"></div><button id="lr">إلغاء القفل (يتطلب إعادة إدخال الكود السري)</button></div><div id="mn"></div><div id="toast"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -308,7 +314,7 @@ async function mic(){
 
 /* ---------- المكالمات (WebRTC) ---------- */
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-let pc,ls,cref,unsubs=[],pend=[],inc=null,rs,mt;
+let pc,ls,cref,unsubs=[],pend=[],inc=null,rs,mt,cto;
 async function media(v,caller){
   ls=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
   try{const c=ctx_(),an=c.createAnalyser();c.resume();c.createMediaStreamSource(ls).connect(an);an.fftSize=256;const d=new Uint8Array(an.frequencyBinCount);
@@ -316,7 +322,7 @@ async function media(v,caller){
   pc=new RTCPeerConnection(await ice());ls.getTracks().forEach(t=>pc.addTrack(t,ls));
   if(caller)pc.addTransceiver('video',{direction:'sendrecv',streams:[ls]});
   rs=new MediaStream();$('rv').srcObject=rs;pc.ontrack=e=>{rs.addTrack(e.track);if(e.track.kind==='video'&&'jitterBufferTarget' in e.receiver)e.receiver.jitterBufferTarget=0;$('rv').play().catch(()=>{})};
-  pc.onconnectionstatechange=()=>{const s=pc&&pc.connectionState;$('cs').textContent={connected:'متصل',connecting:'جارٍ الاتصال…',failed:'فشل الاتصال'}[s]||$('cs').textContent;if(s==='connected'){ringStop();chime();tune();stats()}if(s==='failed'){toast('فشل الاتصال. شغّل 🧪 فحص الاتصال من القائمة ⋮');hang(true)}};
+  pc.onconnectionstatechange=()=>{const s=pc&&pc.connectionState;$('cs').textContent={connected:'متصل',connecting:'جارٍ الاتصال…',failed:'فشل الاتصال'}[s]||$('cs').textContent;if(s==='connected'){clearTimeout(cto);ringStop();chime();tune();stats()}if(s==='failed'){toast('فشل الاتصال. شغّل 🧪 فحص الاتصال من القائمة ⋮');hang(true)}};
   $('call').hidden=false;$('mu').textContent='🎙️';$('cm').textContent='📷';$('lv').hidden=true;$('fl').hidden=true;$('ft').hidden=true;
 }
 const addC=async c=>{if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(c)}catch{}}else pend.push(c)};
@@ -328,7 +334,7 @@ function cands(mine,theirs){
 function watch(caller){
   unsubs.push(onSnapshot(cref,async s=>{const d=s.data();if(!d||!pc)return;
     if(d.end)return hang(false);
-    if(caller&&d.answer&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d.answer);flush()}}));
+    if(caller&&d.answer&&pc.signalingState==='have-local-offer'){await pc.setRemoteDescription(d.answer);armTo();flush()}}));
 }
 async function startCall(v){
   if(pc)return;
@@ -343,7 +349,7 @@ async function startCall(v){
 async function accept(){
   const s=inc;inc=null;$('ring').hidden=true;if(!s||pc)return;const d=s.data();
   try{
-    cref=s.ref;await media(d.v);cands('b','a');
+    cref=s.ref;await media(d.v);armTo();cands('b','a');
     await pc.setRemoteDescription(d.offer);
     pc.getTransceivers().forEach(t=>{if(t.receiver.track.kind==='video'){t.direction='sendrecv';t.sender.setStreams&&t.sender.setStreams(ls)}});
     if(d.v)await camOn();
@@ -355,8 +361,8 @@ async function accept(){
 function hang(sendEnd){
   unsubs.splice(0).forEach(u=>u());
   if(sendEnd&&cref)updateDoc(cref,{end:true}).catch(()=>{});
-  clearInterval(cint);cst&&cst.getTracks().forEach(t=>t.stop());cst=null;sharing=false;micTrack=null;mg=null;shareStream&&shareStream.getTracks().forEach(t=>t.stop());shareStream=null;clearInterval(st);ringStop();resetSp();clearInterval(mt);$('mu').style.boxShadow='none';ls&&ls.getTracks().forEach(t=>t.stop());pc&&pc.close();
-  pc=ls=cref=null;pend=[];$('rv').srcObject=$('lv').srcObject=null;$('call').hidden=true;$('call').classList.remove('mini');
+  clearInterval(cint);cst&&cst.getTracks().forEach(t=>t.stop());cst=null;sharing=false;micTrack=null;mg=null;shareStream&&shareStream.getTracks().forEach(t=>t.stop());shareStream=null;clearInterval(st);clearTimeout(cto);ringStop();resetSp();clearInterval(mt);$('mu').style.boxShadow='none';ls&&ls.getTracks().forEach(t=>t.stop());pc&&pc.close();
+  pc=ls=cref=null;pend=[];$('rv').srcObject=$('lv').srcObject=null;$('call').hidden=true;$('call').classList.remove('mini');R2.reset();
 }
 function listenCalls(){
   onSnapshot(query(collection(db,'rooms',rid,'calls'),orderBy('t','desc'),limit(1)),s=>s.docChanges().forEach(ch=>{
@@ -597,7 +603,7 @@ async function exportAll(){
   }catch{toast('تعذّر إنشاء النسخة')}
 }
 const MM=$('mm');
-[['🔍 بحث',searchToggle],['📝 المفكرة المشتركة',()=>$('nt').hidden=false],['📍 إرسال موقعي',loc],['💾 نسخة احتياطية',exportAll],['🔒 رمز PIN',setPin],['🔓 إلغاء رمز PIN',()=>{localStorage.removeItem('pin');toast('أُلغي القفل')}],['🧪 فحص الاتصال',netTest],['🔧 بيانات TURN',setTurn],['📺 بث شاشتي (من الكمبيوتر)',castOn],['🎙️ إذن المايك',micPerm]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{MM.style.display='none';f()};MM.append(b)});
+[['🔍 بحث',searchToggle],['📝 المفكرة المشتركة',()=>$('nt').hidden=false],['📍 إرسال موقعي',loc],['💾 نسخة احتياطية',exportAll],['🔒 رمز PIN',setPin],['🔓 إلغاء رمز PIN',()=>{localStorage.removeItem('pin');toast('أُلغي القفل')}],['🧪 فحص الاتصال',netTest],['🔧 بيانات TURN',setTurn],['📺 بث شاشتي (من الكمبيوتر)',castOn],['🎞 جودة البث',setQ],['🎙️ إذن المايك',micPerm]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{MM.style.display='none';f()};MM.append(b)});
 $('mb').onclick=e=>{e.stopPropagation();MM.style.display=MM.style.display==='flex'?'none':'flex'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mm')&&e.target.id!=='mb')MM.style.display='none'});
 /* تصغير المكالمة ومشاركة الشاشة */
@@ -613,7 +619,7 @@ async function tune(){
     const sd=t.sender;if(!sd.track)continue;
     const p=sd.getParameters();if(!p.encodings||!p.encodings.length)p.encodings=[{}];
     if(sd.track.kind==='audio')p.encodings[0].maxBitrate=40000;
-    else{p.encodings[0].maxBitrate=sharing?1200000:700000;p.encodings[0].maxFramerate=sharing?15:24;p.degradationPreference='maintain-framerate'}
+    else{p.encodings[0].maxBitrate=sharing?QP[qi][4]:700000;p.encodings[0].maxFramerate=sharing?QP[qi][3]:24;p.degradationPreference=sharing&&QP[qi][5]==='detail'?'maintain-resolution':'maintain-framerate'}
     try{await sd.setParameters(p)}catch{}
   }
 }
@@ -629,10 +635,10 @@ function stats(){
   },2000);
 }
 async function shareOn(){
-  const d=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:20},width:{max:1280},height:{max:720}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},suppressLocalAudioPlayback:true});
+  const d=await navigator.mediaDevices.getDisplayMedia(dispC());
   shareStream=d;sharing=true;$('ss').textContent='⏹';
   const vt=d.getVideoTracks()[0],at=d.getAudioTracks()[0];
-  vt.contentHint=at?'motion':'detail';
+  vt.contentHint=QP[qi][5];
   await vsender().replaceTrack(vt);
   if(at){
     const c=ctx_(),dst=c.createMediaStreamDestination();
@@ -661,8 +667,8 @@ async function castOn(){
   if(cs_)return castOff();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia))return toast('بث الشاشة يعمل من الكمبيوتر فقط');
   try{
-    const d=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:20},width:{max:1280},height:{max:720}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},suppressLocalAudioPlayback:true});
-    d.getVideoTracks()[0].contentHint=d.getAudioTracks().length?'motion':'detail';
+    const d=await navigator.mediaDevices.getDisplayMedia(dispC());
+    d.getVideoTracks()[0].contentHint=QP[qi][5];
     d.getVideoTracks()[0].onended=castOff;
     cs_=d;ct0=now();served={};
     await setDoc(castRef(),{u:uid,n:myName,live:true,t:ct0});
@@ -681,7 +687,7 @@ async function serveViewer(vid,jt){
   await setDoc(od,{offer:{type:o.type,sdp:o.sdp}});
   cunsub.push(onSnapshot(od,async s=>{const d=s.data();if(d&&d.answer&&!p.remoteDescription){await p.setRemoteDescription(d.answer);q.splice(0).forEach(c=>p.addIceCandidate(c).catch(()=>{}))}}));
   cunsub.push(onSnapshot(collection(od,'b'),s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;p.remoteDescription?p.addIceCandidate(c.doc.data()).catch(()=>{}):q.push(c.doc.data())})));
-  p.getSenders().forEach(sd=>{if(sd.track&&sd.track.kind==='video'){const r=sd.getParameters();if(!r.encodings||!r.encodings.length)r.encodings=[{}];r.encodings[0].maxBitrate=1200000;sd.setParameters(r).catch(()=>{})}});
+  p.getSenders().forEach(sd=>{if(sd.track&&sd.track.kind==='video'){const r=sd.getParameters();if(!r.encodings||!r.encodings.length)r.encodings=[{}];r.encodings[0].maxBitrate=QP[qi][4];r.encodings[0].maxFramerate=QP[qi][3];r.degradationPreference=QP[qi][5]==='detail'?'maintain-resolution':'maintain-framerate';sd.setParameters(r).catch(()=>{})}});
 }
 function castOff(){
   if(!cs_)return;
@@ -700,7 +706,7 @@ function castListen(){
   });
 }
 function closeCast(){
-  vun.splice(0).forEach(u=>u());vpc&&vpc.close();vpc=null;$('cvv').srcObject=null;$('cv').hidden=true;
+  vun.splice(0).forEach(u=>u());vpc&&vpc.close();vpc=null;$('cvv').srcObject=null;$('cv').hidden=true;R1.reset();
   if(cinfo&&cinfo.live&&cinfo.u!==uid)$('cn').hidden=false;
 }
 $('cx').onclick=closeCast;
@@ -721,13 +727,19 @@ $('cw').onclick=async()=>{
 };
 
 async function netTest(){
-  toast('جارٍ فحص الاتصال… (5 ثوانٍ)');
-  const p=new RTCPeerConnection(await ice()),t={};
+  toast('جارٍ فحص الاتصال… (6 ثوانٍ)');
+  const p=new RTCPeerConnection(await ice()),t={},er={};
   p.createDataChannel('x');
   p.onicecandidate=e=>{const m=e.candidate&&/ typ (\w+)/.exec(e.candidate.candidate);if(m)t[m[1]]=(t[m[1]]||0)+1};
+  p.onicecandidateerror=e=>{if(e.url&&e.url.startsWith('turn'))er[e.url.split('?')[0]]=e.errorCode+' '+(e.errorText||'')};
   await p.setLocalDescription(await p.createOffer());
-  await new Promise(r=>setTimeout(r,5000));p.close();
-  alert('نتيجة الفحص:\nمباشر عبر STUN: '+(t.srflx||0)+'\nعبر خادم TURN: '+(t.relay||0)+'\n\n'+(t.relay?'✅ خادم TURN يعمل، والمكالمات بين شبكتين مختلفتين ممكنة.':'❌ لا يعمل خادم TURN: بيانات الدخول خاطئة أو الخادم محجوب في شبكتك. جرّب 🔧 بيانات TURN.'));
+  await new Promise(r=>setTimeout(r,6000));p.close();
+  const bad=Object.entries(er).map(([u,c])=>'• '+u.replace('turn:','')+' ← '+c).join('\n');
+  alert('نتيجة الفحص:\nمباشر عبر STUN: '+(t.srflx||0)+'\nعبر خادم TURN: '+(t.relay||0)+(bad?'\n\nالأخطاء:\n'+bad+'\n(401 = اسم المستخدم أو كلمة المرور خاطئة، 701 = الخادم لا يُفتح من شبكتك)':'')+'\n\n'+(t.relay?'✅ TURN يعمل':'❌ TURN لا يعمل'));
+}
+function armTo(){
+  clearTimeout(cto);
+  cto=setTimeout(()=>{if(pc&&pc.connectionState!=='connected'){toast('لم يكتمل الاتصال بسبب الشبكة. شغّل 🧪 فحص الاتصال من ⋮');hang(true)}},25000);
 }
 function setTurn(){
   const u=prompt('اسم مستخدم TURN (الصقه من موقع ExpressTURN)، أو اتركه فارغًا للعودة للافتراضي');
@@ -737,6 +749,21 @@ function setTurn(){
   localStorage.tu=u.trim();localStorage.tc=c.trim();toast('تم الحفظ. شغّل 🧪 فحص الاتصال');
 }
 $('lr').onclick=()=>{if(confirm('سيُلغى القفل وتُسجَّل خروجك، وستحتاج لإعادة إدخال الكود السري. متابعة؟')){localStorage.removeItem('pin');localStorage.removeItem('c');location.reload()}};
+const QP=[['اقتصادية',1280,720,15,1e6,'motion'],['متوازنة',1280,720,30,2.5e6,'motion'],['عالية — للفيديو',1920,1080,30,5e6,'motion'],['نص حاد',1920,1080,10,2e6,'detail']];
+let qi=localStorage.qi===undefined?2:+localStorage.qi;
+const dispC=()=>{const d=QP[qi];return{video:{frameRate:{ideal:d[3],max:d[3]},width:{ideal:d[1],max:d[1]},height:{ideal:d[2],max:d[2]}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},suppressLocalAudioPlayback:true}};
+function setQ(){
+  qi=(qi+1)%QP.length;localStorage.qi=qi;const d=QP[qi];toast('جودة البث: '+d[0]);
+  const src=cs_||shareStream,vt=src&&src.getVideoTracks()[0];
+  if(vt){vt.applyConstraints({width:{ideal:d[1],max:d[1]},height:{ideal:d[2],max:d[2]},frameRate:{ideal:d[3],max:d[3]}}).catch(()=>{});vt.contentHint=d[5]}
+  [...Object.values(cpcs),...(sharing&&pc?[pc]:[])].forEach(c=>c.getSenders().forEach(sd=>{
+    if(sd.track&&sd.track.kind==='video'){const r=sd.getParameters();if(!r.encodings||!r.encodings.length)r.encodings=[{}];r.encodings[0].maxBitrate=d[4];r.encodings[0].maxFramerate=d[3];sd.setParameters(r).catch(()=>{})}}));
+}
+const mkRot=el=>{let r=0,m=1;const ap=()=>{el.style.setProperty('--r',r+'deg');el.style.setProperty('--m',m);el.classList.toggle('sw',r%180!==0)};return{rot:()=>{r=(r+90)%360;ap()},mirror:()=>{m=-m;ap()},reset:()=>{r=0;m=1;ap()}}};
+const R1=mkRot($('cvv')),R2=mkRot($('rv'));
+$('cr').onclick=R1.rot;$('cmr').onclick=R1.mirror;
+$('rr').onclick=e=>{e.stopPropagation();R2.rot()};
+$('cf').onclick=()=>{const e=$('cv');document.fullscreenElement?document.exitFullscreen():e.requestFullscreen&&e.requestFullscreen().catch(()=>{})};
 const AC=['#3DD6B0','#5AA9FF','#FF7AA8','#FFB547','#B58CFF'];
 const setAc=i=>{const r=document.documentElement.style;r.setProperty('--ac',AC[i]);r.setProperty('--ai','#08171C');localStorage.ac=i};
 setAc(+localStorage.ac||0);
