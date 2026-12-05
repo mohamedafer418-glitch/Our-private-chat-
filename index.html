@@ -78,15 +78,16 @@ body.ringing{animation:bf 1s infinite}
 #gg p{grid-column:1/-1;color:var(--mu);text-align:center;margin:8px 0}
 #mm{position:fixed;top:calc(58px + env(safe-area-inset-top));inset-inline-start:10px;z-index:8;background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:6px;display:none;flex-direction:column;min-width:200px;box-shadow:0 6px 20px #000a}
 #mm button{text-align:start;padding:10px 12px;border-radius:8px}
-#pm,#pn{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--pn);border-bottom:1px solid var(--ln);font-size:.85rem}
-#pm span,#pn span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-#pm button{background:var(--ac);color:var(--ai);border-radius:8px;padding:4px 10px;font-weight:700}
+#pm,#pn,#cn{display:flex;align-items:center;gap:8px;padding:7px 14px;background:var(--pn);border-bottom:1px solid var(--ln);font-size:.85rem}
+#pm span,#pn span,#cn span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pm button,#cn button{background:var(--ac);color:var(--ai);border-radius:8px;padding:4px 10px;font-weight:700}
 #pn span{cursor:pointer}
 #sr{padding:6px 12px;background:var(--pn);border-bottom:1px solid var(--ln)}
 #nt{position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px 14px;gap:10px}
 #nh{display:flex;justify-content:space-between;align-items:center}
 #na{flex:1;resize:none}
 #lk{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:30px}
+#lr{color:var(--mu);font-size:.85rem;text-decoration:underline}
 #lk input,#lk .pri{max-width:260px;text-align:center}
 .b button{background:#0003;border-radius:8px;padding:2px 8px;font-size:.8rem;margin-top:4px}
 #call.mini{inset:auto;top:calc(76px + env(safe-area-inset-top));inset-inline-end:10px;width:116px;height:156px;border-radius:14px;border:2px solid var(--ac);overflow:hidden;box-shadow:0 6px 20px #000a}
@@ -95,6 +96,9 @@ body.ringing{animation:bf 1s infinite}
 #hm{display:none;position:absolute;bottom:6px;inset-inline:0;margin:auto;z-index:2;background:var(--rd);width:34px;height:34px;border-radius:50%;font-size:1rem}
 #call.mini #hm{display:block}
 #mz{position:absolute;top:calc(14px + env(safe-area-inset-top));inset-inline-end:14px;z-index:2;font-size:1.3rem;background:#0008;border-radius:50%;width:40px;height:40px}
+#cv{position:fixed;inset:0;z-index:11;background:#000;display:flex;align-items:center;justify-content:center}
+#cvv{width:100%;height:100%;object-fit:contain}
+#cx{position:absolute;top:calc(12px + env(safe-area-inset-top));inset-inline-end:12px;background:#0009;border-radius:20px;padding:8px 14px;color:#fff}
 #ty{height:1.3em;padding:0 14px;font-size:.8rem;color:var(--mu)}
 #toast{position:fixed;bottom:90px;inset-inline:0;margin:auto;width:max-content;max-width:90%;background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:.9rem;display:none;z-index:20}
 [hidden]{display:none!important}
@@ -111,7 +115,7 @@ body.ringing{animation:bf 1s infinite}
 </section>
 
 <section id="app">
-  <header><b>محادثتنا</b><button id="mb">⋮</button><button id="pv" title="وضع الخصوصية">👁</button><button id="vc" title="مكالمة صوتية">📞</button><button id="vv" title="مكالمة فيديو">🎥</button><button class="x" id="out">خروج</button></header><div id="pm" hidden><span>🎙️ فعّل المايك للمكالمات والرسائل الصوتية</span><button id="pb">منح الإذن</button></div><div id="sr" hidden><input id="sq" placeholder="ابحث في الرسائل المحمّلة…" autocomplete="off"></div><div id="pn" hidden><span id="pt"></span><button id="px">✕</button></div>
+  <header><b>محادثتنا</b><button id="mb">⋮</button><button id="pv" title="وضع الخصوصية">👁</button><button id="vc" title="مكالمة صوتية">📞</button><button id="vv" title="مكالمة فيديو">🎥</button><button class="x" id="out">خروج</button></header><div id="pm" hidden><span>🎙️ فعّل المايك للمكالمات والرسائل الصوتية</span><button id="pb">منح الإذن</button></div><div id="sr" hidden><input id="sq" placeholder="ابحث في الرسائل المحمّلة…" autocomplete="off"></div><div id="pn" hidden><span id="pt"></span><button id="px">✕</button></div><div id="cn" hidden><span id="ct"></span><button id="cw">مشاهدة</button></div>
   <div id="m"><button id="more" hidden>⬆ تحميل رسائل أقدم</button></div>
   <div id="ty"></div><div id="stk"></div><div id="rp"><span id="rpt"></span><button id="rc">✕</button></div>
   <div id="gw"><div id="gr"><input id="gq" placeholder="ابحث عن GIF…" autocomplete="off"><button id="gx">✕</button></div><div id="gg"></div><small style="color:var(--mu)">Powered by GIPHY</small></div><div class="bar">
@@ -125,12 +129,12 @@ body.ringing{animation:bf 1s infinite}
 
 <div id="ring" hidden><span id="rt"></span><button id="ok" style="background:var(--ac);color:var(--ai)">قبول</button><button id="no" style="background:var(--rd)">رفض</button></div>
 <div id="call" hidden><button id="mz" title="تصغير">⤓</button><button id="hm">📵</button><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video><div id="cs"></div><div id="cbar"><button class="cb" id="mu">🎙️</button><button class="cb" id="sp">🔈</button><button class="cb" id="ss" hidden>🖥</button><button class="cb" id="cm">📷</button><button id="hang">📵</button><button class="cb" id="fl" hidden>🔄</button><button class="cb" id="ft" hidden>🎨</button></div></div>
-<div id="mm"></div><div id="nt" hidden><div id="nh"><b>📝 المفكرة المشتركة</b><button id="nx">✕</button></div><textarea id="na" placeholder="اكتبا هنا ما تريدان تذكّره…"></textarea></div><div id="lk" hidden><h2>🔒</h2><input id="lp" type="password" autocomplete="off" placeholder="رمز PIN"><button class="pri" id="lb">فتح</button><div id="le" style="color:var(--rd)"></div></div><div id="mn"></div><div id="toast"></div>
+<div id="mm"></div><div id="cv" hidden><video id="cvv" autoplay playsinline></video><button id="cx">✕ إغلاق</button></div><div id="nt" hidden><div id="nh"><b>📝 المفكرة المشتركة</b><button id="nx">✕</button></div><textarea id="na" placeholder="اكتبا هنا ما تريدان تذكّره…"></textarea></div><div id="lk" hidden><h2>🔒</h2><input id="lp" type="password" autocomplete="off" placeholder="رمز PIN"><button class="pri" id="lb">فتح</button><div id="le" style="color:var(--rd)"></div><button id="lr">إلغاء القفل (يتطلب إعادة إدخال الكود السري)</button></div><div id="mn"></div><div id="toast"></div>
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,collection,addDoc,query,orderBy,limit,where,onSnapshot,doc,setDoc,updateDoc,deleteDoc,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,addDoc,query,orderBy,limit,where,onSnapshot,doc,setDoc,updateDoc,deleteDoc,getDocs,getDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== ضع إعدادات Firebase هنا ===== */
 const firebaseConfig = {
@@ -139,7 +143,7 @@ const firebaseConfig = {
   projectId: "our-private-chat-f8fb4",
   appId: "1:886518149769:web:5df90eee7731751945cc58"
 };
-const TURN_SERVERS=[{urls:['turn:free.expressturn.com:3478'],username:'000000002111916975',credential:'1c3lhfPRuLINw3p73SBJ'}]; // خادم ExpressTURN
+const TURN_SERVERS=[{urls:['turn:free.expressturn.com:3478','turn:free.expressturn.com:3478?transport=tcp'],username:'000000002111916975',credential:'1c3lhfPRuLINw3p73SBJ'}]; // خادم ExpressTURN
 const TURN_URL=''; // رابط بيانات TURN من Metered (اختياري)
 const GIPHY_KEY='cnY8VDJgNDLJZQL4BdLMzU3SiFneeMR9';
 /* =================================== */
@@ -147,7 +151,8 @@ const GIPHY_KEY='cnY8VDJgNDLJZQL4BdLMzU3SiFneeMR9';
 const $=id=>document.getElementById(id),E=new TextEncoder,D=new TextDecoder;
 const b64=u=>{u=new Uint8Array(u);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
 const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-let uid,myName;
+let uid,myName,off=0;
+const now=()=>Date.now()+off;
 let db,key,rid;
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',2800)}
 
@@ -166,9 +171,11 @@ async function login(){
     key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:E.encode('private-chat-v1'),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
     rid=[...new Uint8Array(await crypto.subtle.digest('SHA-256',E.encode('room:'+c)))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,40);
     const fa=initializeApp(firebaseConfig);db=getFirestore(fa);try{await signInAnonymously(getAuth(fa))}catch{}myName=n;uid=[...new Uint8Array(await crypto.subtle.digest('SHA-256',E.encode(rid+n.toLowerCase())))].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,16);
+    try{const cr=doc(db,'rooms',rid,'s',uid),t0=Date.now();await setDoc(cr,{clk:serverTimestamp()},{merge:true});
+      const c=(await getDoc(cr)).data().clk;if(c)off=c.toMillis()-(t0+Date.now())/2}catch{}
     localStorage.n=n;localStorage.c=c;
     $('login').style.display='none';$('app').style.display='flex';
-    listen();listenCalls();typingListen();pinListen();notesListen();micCheck();
+    listen();listenCalls();typingListen();pinListen();notesListen();micCheck();castListen();
   }catch(e){$('err').textContent='تعذّر الدخول: '+e.message}
   $('go').disabled=false;$('go').textContent='دخول';
 }
@@ -184,7 +191,7 @@ let reply=null,first=true;
 async function send(k,v){
   try{
     const o={k,v,n:myName};if(reply)o.r=reply;
-    const s=await enc(o),x={t:Date.now(),u:uid};
+    const s=await enc(o),x={t:now(),u:uid};
     const ref=doc(collection(db,'rooms',rid,'m'));
     if(s.length>CH){
       const n=Math.ceil(s.length/CH);x.c=n;
@@ -215,7 +222,10 @@ function addMsg(d,before,live){
   Object.assign(el.dataset,{id,u:x.u,c:x.c||0,t:x.t,ed:x.ed?1:''});
   if(x.u!==uid&&x.t>lastIn)lastIn=x.t;
   if(x.t<oldT)oldT=x.t;
-  els[id]=el;before?M.insertBefore(el,before):M.append(el);
+  els[id]=el;
+  let ref=before;
+  if(!before){const a=M.querySelectorAll('.b');ref=null;for(let i=a.length-1;i>=0;i--){if(+a[i].dataset.t<=x.t){ref=a[i].nextSibling;break}if(i===0)ref=a[0]}}
+  ref?M.insertBefore(el,ref):M.append(el);
   if(x.c)el.textContent='⏳ جارٍ تحميل الملف…';
   if(live&&!first&&x.u!==uid){if(document.hidden)notify('🔒 رسالة جديدة');else msgTone()}
       gp(d,x).then(dec).then(({k,v,r,n})=>{
@@ -306,7 +316,7 @@ async function media(v,caller){
   pc=new RTCPeerConnection(await ice());ls.getTracks().forEach(t=>pc.addTrack(t,ls));
   if(caller)pc.addTransceiver('video',{direction:'sendrecv',streams:[ls]});
   rs=new MediaStream();$('rv').srcObject=rs;pc.ontrack=e=>{rs.addTrack(e.track);if(e.track.kind==='video'&&'jitterBufferTarget' in e.receiver)e.receiver.jitterBufferTarget=0;$('rv').play().catch(()=>{})};
-  pc.onconnectionstatechange=()=>{const s=pc&&pc.connectionState;$('cs').textContent={connected:'متصل',connecting:'جارٍ الاتصال…',failed:'فشل الاتصال'}[s]||$('cs').textContent;if(s==='connected'){ringStop();chime();tune();stats()}if(s==='failed'){toast('فشل الاتصال بين الجهازين');hang(true)}};
+  pc.onconnectionstatechange=()=>{const s=pc&&pc.connectionState;$('cs').textContent={connected:'متصل',connecting:'جارٍ الاتصال…',failed:'فشل الاتصال'}[s]||$('cs').textContent;if(s==='connected'){ringStop();chime();tune();stats()}if(s==='failed'){toast('فشل الاتصال. شغّل 🧪 فحص الاتصال من القائمة ⋮');hang(true)}};
   $('call').hidden=false;$('mu').textContent='🎙️';$('cm').textContent='📷';$('lv').hidden=true;$('fl').hidden=true;$('ft').hidden=true;
 }
 const addC=async c=>{if(pc&&pc.remoteDescription){try{await pc.addIceCandidate(c)}catch{}}else pend.push(c)};
@@ -326,7 +336,7 @@ async function startCall(v){
     cref=doc(collection(db,'rooms',rid,'calls'));
     await media(v,true);if(v)await camOn();cands('a','b');
     const o=await pc.createOffer();await pc.setLocalDescription(o);
-    await setDoc(cref,{u:uid,v,t:Date.now(),offer:{type:o.type,sdp:o.sdp}});
+    await setDoc(cref,{u:uid,v,t:now(),offer:{type:o.type,sdp:o.sdp}});
     $('cs').textContent='جارٍ الاتصال…';watch(true);ringStart('out');
   }catch{toast('تعذّر بدء المكالمة (تحقق من الأذونات)');hang(false)}
 }
@@ -352,7 +362,7 @@ function listenCalls(){
   onSnapshot(query(collection(db,'rooms',rid,'calls'),orderBy('t','desc'),limit(1)),s=>s.docChanges().forEach(ch=>{
     const d=ch.doc.data();if(d.u===uid)return;
     if(d.end||d.answer){if(inc&&inc.id===ch.doc.id){inc=null;$('ring').hidden=true}return}
-    if(ch.type==='added'&&!pc&&Date.now()-d.t<40000){inc=ch.doc;$('rt').textContent=d.v?'🎥 مكالمة فيديو واردة':'📞 مكالمة صوتية واردة';$('ring').hidden=false;if(document.hidden)notify('📞 مكالمة واردة',1)}
+    if(ch.type==='added'&&!pc&&now()-d.t<40000){inc=ch.doc;$('rt').textContent=d.v?'🎥 مكالمة فيديو واردة':'📞 مكالمة صوتية واردة';$('ring').hidden=false;if(document.hidden)notify('📞 مكالمة واردة',1)}
   }));
 }
 $('vc').onclick=()=>startCall(false);
@@ -422,7 +432,7 @@ const gEnd=e=>{
   if(q.sw)return doReply(q.b.dataset.id);
   if(q.moved)return;
   if(locked(q.b)){q.b.classList.add('rv');setTimeout(()=>q.b.classList.remove('rv'),10000);return}
-  const id=q.b.dataset.id,n=Date.now();
+  const id=q.b.dataset.id,n=now();
   if(lastTap.id===id&&n-lastTap.t<320){lastTap={id:'',t:0};react(id,'❤️')}else lastTap={id,t:n};
 };
 M.addEventListener('pointerup',gEnd);M.addEventListener('pointercancel',gEnd);
@@ -430,11 +440,11 @@ $('rc').onclick=()=>{reply=null;$('rp').style.display='none'};
 
 
 let lt=0,tyT;
-function typing(){if(Date.now()-lt<2500)return;lt=Date.now();setDoc(doc(db,'rooms',rid,'s',uid),{t:lt},{merge:true}).catch(()=>{})}
+function typing(){if(now()-lt<2500)return;lt=now();setDoc(doc(db,'rooms',rid,'s',uid),{t:lt},{merge:true}).catch(()=>{})}
 function typingListen(){onSnapshot(collection(db,'rooms',rid,'s'),s=>s.docChanges().forEach(ch=>{
   if(ch.doc.id===uid)return;const d=ch.doc.data();
   if(d.r>seenTs){seenTs=d.r;ticks()}
-  if(!d.t||d.t===lastTyp)return;lastTyp=d.t;if(Date.now()-d.t>6000)return;
+  if(!d.t||d.t===lastTyp)return;lastTyp=d.t;if(now()-d.t>6000)return;
   $('ty').textContent='يكتب الآن…';clearTimeout(tyT);tyT=setTimeout(()=>$('ty').textContent='',4000)}))}
 
 $('mu').onclick=()=>{if(sharing&&mg){mg.gain.value=mg.gain.value?0:1;$('mu').textContent=mg.gain.value?'🎙️':'🔇';return}const t=ls&&ls.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;$('mu').textContent=t.enabled?'🎙️':'🔇'};
@@ -533,7 +543,7 @@ $('sp').onclick=()=>{
 /* ---------- أمان، أذونات، مفكرة، تثبيت، بحث، نسخة احتياطية ---------- */
 async function ice(){
   const b={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-  b.iceServers.push(...TURN_SERVERS);
+  b.iceServers.push(...TURN_SERVERS.map(v=>localStorage.tu?{...v,username:localStorage.tu,credential:localStorage.tc}:v),{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'});
   if(!TURN_URL)return b;
   try{return{iceServers:[...b.iceServers,...await(await fetch(TURN_URL)).json()]}}catch{return b}
 }
@@ -543,8 +553,9 @@ const lockNow=()=>{if(localStorage.pin){$('lk').hidden=false;$('lp').value='';$(
 lockNow();
 $('lb').onclick=async()=>{if(await sha('pin:'+$('lp').value)===localStorage.pin)$('lk').hidden=true;else $('le').textContent='رمز خاطئ'};
 $('lp').onkeydown=e=>{if(e.key==='Enter')$('lb').click()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&Date.now()-away>30000)lockNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away=now();else if(away&&now()-away>300000)lockNow()});
 async function setPin(){
+  if(localStorage.pin&&confirm('رمز PIN مفعّل. هل تريد إلغاء القفل؟')){localStorage.removeItem('pin');return toast('أُلغي القفل')}
   const p=prompt('اكتب رمز PIN جديدًا (4 أرقام على الأقل)، أو اتركه فارغًا لإلغاء القفل');
   if(p===null)return;
   if(!p){localStorage.removeItem('pin');return toast('أُلغي القفل')}
@@ -561,8 +572,8 @@ function micCheck(){
 $('pb').onclick=micPerm;
 const pinRef=()=>doc(db,'rooms',rid,'meta','pin'),noteRef=()=>doc(db,'rooms',rid,'meta','notes');
 let pinId='',nt;
-async function pinMsg(id){try{await setDoc(pinRef(),{d:await enc({id,p:els[id].dataset.p||'📌'}),t:Date.now()})}catch{toast('تعذّر التثبيت')}}
-$('px').onclick=()=>setDoc(pinRef(),{d:'',t:Date.now()}).catch(()=>{});
+async function pinMsg(id){try{await setDoc(pinRef(),{d:await enc({id,p:els[id].dataset.p||'📌'}),t:now()})}catch{toast('تعذّر التثبيت')}}
+$('px').onclick=()=>setDoc(pinRef(),{d:'',t:now()}).catch(()=>{});
 $('pt').onclick=()=>{const e=els[pinId];e?e.scrollIntoView({block:'center'}):toast('الرسالة المثبتة أقدم، اضغط تحميل رسائل أقدم')};
 function pinListen(){onSnapshot(pinRef(),async s=>{const d=s.data();if(!d||!d.d){$('pn').hidden=true;pinId='';return}try{const o=await dec(d.d);pinId=o.id;$('pt').textContent='📌 '+o.p;$('pn').hidden=false}catch{}})}
 $('na').oninput=()=>{clearTimeout(nt);nt=setTimeout(async()=>{try{await setDoc(noteRef(),{d:await enc({v:$('na').value}),u:uid})}catch{toast('تعذّر حفظ المفكرة')}},800)};
@@ -586,7 +597,7 @@ async function exportAll(){
   }catch{toast('تعذّر إنشاء النسخة')}
 }
 const MM=$('mm');
-[['🔍 بحث',searchToggle],['📝 المفكرة المشتركة',()=>$('nt').hidden=false],['📍 إرسال موقعي',loc],['💾 نسخة احتياطية',exportAll],['🔒 رمز PIN',setPin],['🎙️ إذن المايك',micPerm]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{MM.style.display='none';f()};MM.append(b)});
+[['🔍 بحث',searchToggle],['📝 المفكرة المشتركة',()=>$('nt').hidden=false],['📍 إرسال موقعي',loc],['💾 نسخة احتياطية',exportAll],['🔒 رمز PIN',setPin],['🔓 إلغاء رمز PIN',()=>{localStorage.removeItem('pin');toast('أُلغي القفل')}],['🧪 فحص الاتصال',netTest],['🔧 بيانات TURN',setTurn],['📺 بث شاشتي (من الكمبيوتر)',castOn],['🎙️ إذن المايك',micPerm]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{MM.style.display='none';f()};MM.append(b)});
 $('mb').onclick=e=>{e.stopPropagation();MM.style.display=MM.style.display==='flex'?'none':'flex'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mm')&&e.target.id!=='mb')MM.style.display='none'});
 /* تصغير المكالمة ومشاركة الشاشة */
@@ -643,6 +654,89 @@ async function shareOff(){
 }
 $('ss').onclick=()=>sharing?shareOff():shareOn().catch(()=>{sharing=false;$('ss').textContent='🖥';toast('تعذّرت مشاركة الشاشة')});
 
+/* ---------- بث الشاشة: جهاز واحد يبث، والآخرون يشاهدون ---------- */
+const castRef=()=>doc(db,'rooms',rid,'cast','cur');
+let cs_=null,ct0=0,cpcs={},cunsub=[],served={},vpc=null,vun=[],cinfo=null;
+async function castOn(){
+  if(cs_)return castOff();
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia))return toast('بث الشاشة يعمل من الكمبيوتر فقط');
+  try{
+    const d=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:{ideal:15,max:20},width:{max:1280},height:{max:720}},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},suppressLocalAudioPlayback:true});
+    d.getVideoTracks()[0].contentHint=d.getAudioTracks().length?'motion':'detail';
+    d.getVideoTracks()[0].onended=castOff;
+    cs_=d;ct0=now();served={};
+    await setDoc(castRef(),{u:uid,n:myName,live:true,t:ct0});
+    cunsub.push(onSnapshot(collection(castRef(),'v'),s=>s.docChanges().forEach(ch=>{
+      const v=ch.doc.data();if(!cs_||v.t<ct0||served[ch.doc.id]===v.t)return;
+      served[ch.doc.id]=v.t;serveViewer(ch.doc.id,v.t);
+    })));
+    toast(d.getAudioTracks().length?'بدأ البث بصوت الشاشة':'بدأ البث بدون صوت (اختر تبويبًا وفعّل مشاركة صوت التبويب)');
+  }catch{cs_=null;toast('تعذّر بدء البث')}
+}
+async function serveViewer(vid,jt){
+  const od=doc(castRef(),'o',ct0+'_'+vid+'_'+jt),p=new RTCPeerConnection(await ice()),q=[];
+  cpcs[vid+jt]=p;cs_.getTracks().forEach(t=>p.addTrack(t,cs_));
+  p.onicecandidate=e=>e.candidate&&addDoc(collection(od,'a'),e.candidate.toJSON());
+  const o=await p.createOffer();await p.setLocalDescription(o);
+  await setDoc(od,{offer:{type:o.type,sdp:o.sdp}});
+  cunsub.push(onSnapshot(od,async s=>{const d=s.data();if(d&&d.answer&&!p.remoteDescription){await p.setRemoteDescription(d.answer);q.splice(0).forEach(c=>p.addIceCandidate(c).catch(()=>{}))}}));
+  cunsub.push(onSnapshot(collection(od,'b'),s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;p.remoteDescription?p.addIceCandidate(c.doc.data()).catch(()=>{}):q.push(c.doc.data())})));
+  p.getSenders().forEach(sd=>{if(sd.track&&sd.track.kind==='video'){const r=sd.getParameters();if(!r.encodings||!r.encodings.length)r.encodings=[{}];r.encodings[0].maxBitrate=1200000;sd.setParameters(r).catch(()=>{})}});
+}
+function castOff(){
+  if(!cs_)return;
+  cs_.getTracks().forEach(t=>t.stop());cs_=null;
+  Object.values(cpcs).forEach(p=>p.close());cpcs={};
+  cunsub.splice(0).forEach(u=>u());
+  setDoc(castRef(),{u:uid,live:false,t:ct0}).catch(()=>{});
+  toast('توقف البث');
+}
+function castListen(){
+  onSnapshot(castRef(),s=>{
+    const d=s.data();cinfo=d;
+    if(!d||!d.live){$('cn').hidden=true;closeCast();return}
+    if(d.u===uid){$('cn').hidden=true;return}
+    $('ct').textContent='🖥 '+(d.n||'جهاز')+' يبث شاشته';$('cn').hidden=!$('cv').hidden;
+  });
+}
+function closeCast(){
+  vun.splice(0).forEach(u=>u());vpc&&vpc.close();vpc=null;$('cvv').srcObject=null;$('cv').hidden=true;
+  if(cinfo&&cinfo.live&&cinfo.u!==uid)$('cn').hidden=false;
+}
+$('cx').onclick=closeCast;
+$('cw').onclick=async()=>{
+  const d=cinfo;if(!d||!d.live)return;
+  closeCast();$('cn').hidden=true;$('cv').hidden=false;
+  const jt=now(),od=doc(castRef(),'o',d.t+'_'+uid+'_'+jt),p=new RTCPeerConnection(await ice()),r2=new MediaStream(),q=[];
+  vpc=p;$('cvv').srcObject=r2;
+  p.ontrack=e=>{r2.addTrack(e.track);if(e.track.kind==='video'&&'jitterBufferTarget' in e.receiver)e.receiver.jitterBufferTarget=0;$('cvv').play().catch(()=>{})};
+  p.onicecandidate=e=>e.candidate&&addDoc(collection(od,'b'),e.candidate.toJSON());
+  vun.push(onSnapshot(od,async s=>{
+    const o=s.data();if(!o||!o.offer||p.remoteDescription)return;
+    await p.setRemoteDescription(o.offer);q.splice(0).forEach(c=>p.addIceCandidate(c).catch(()=>{}));
+    const a=await p.createAnswer();await p.setLocalDescription(a);await updateDoc(od,{answer:{type:a.type,sdp:a.sdp}});
+  }));
+  vun.push(onSnapshot(collection(od,'a'),s=>s.docChanges().forEach(c=>{if(c.type!=='added')return;p.remoteDescription?p.addIceCandidate(c.doc.data()).catch(()=>{}):q.push(c.doc.data())})));
+  await setDoc(doc(castRef(),'v',uid),{t:jt});
+};
+
+async function netTest(){
+  toast('جارٍ فحص الاتصال… (5 ثوانٍ)');
+  const p=new RTCPeerConnection(await ice()),t={};
+  p.createDataChannel('x');
+  p.onicecandidate=e=>{const m=e.candidate&&/ typ (\w+)/.exec(e.candidate.candidate);if(m)t[m[1]]=(t[m[1]]||0)+1};
+  await p.setLocalDescription(await p.createOffer());
+  await new Promise(r=>setTimeout(r,5000));p.close();
+  alert('نتيجة الفحص:\nمباشر عبر STUN: '+(t.srflx||0)+'\nعبر خادم TURN: '+(t.relay||0)+'\n\n'+(t.relay?'✅ خادم TURN يعمل، والمكالمات بين شبكتين مختلفتين ممكنة.':'❌ لا يعمل خادم TURN: بيانات الدخول خاطئة أو الخادم محجوب في شبكتك. جرّب 🔧 بيانات TURN.'));
+}
+function setTurn(){
+  const u=prompt('اسم مستخدم TURN (الصقه من موقع ExpressTURN)، أو اتركه فارغًا للعودة للافتراضي');
+  if(u===null)return;
+  if(!u.trim()){localStorage.removeItem('tu');localStorage.removeItem('tc');return toast('عاد للإعداد الافتراضي')}
+  const c=prompt('كلمة مرور TURN (الصقها كما هي)');if(!c)return;
+  localStorage.tu=u.trim();localStorage.tc=c.trim();toast('تم الحفظ. شغّل 🧪 فحص الاتصال');
+}
+$('lr').onclick=()=>{if(confirm('سيُلغى القفل وتُسجَّل خروجك، وستحتاج لإعادة إدخال الكود السري. متابعة؟')){localStorage.removeItem('pin');localStorage.removeItem('c');location.reload()}};
 const AC=['#3DD6B0','#5AA9FF','#FF7AA8','#FFB547','#B58CFF'];
 const setAc=i=>{const r=document.documentElement.style;r.setProperty('--ac',AC[i]);r.setProperty('--ai','#08171C');localStorage.ac=i};
 setAc(+localStorage.ac||0);
