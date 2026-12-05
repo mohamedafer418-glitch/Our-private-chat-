@@ -662,7 +662,7 @@ $('ss').onclick=()=>sharing?shareOff():shareOn().catch(()=>{sharing=false;$('ss'
 
 /* ---------- بث الشاشة: جهاز واحد يبث، والآخرون يشاهدون ---------- */
 const castRef=()=>doc(db,'rooms',rid,'cast','cur');
-let cs_=null,ct0=0,cpcs={},cunsub=[],served={},vpc=null,vun=[],cinfo=null;
+let cto2,cs_=null,ct0=0,cpcs={},cunsub=[],served={},vpc=null,vun=[],cinfo=null;
 async function castOn(){
   if(cs_)return castOff();
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia))return toast('بث الشاشة يعمل من الكمبيوتر فقط');
@@ -714,7 +714,7 @@ $('cw').onclick=async()=>{
   const d=cinfo;if(!d||!d.live)return;
   closeCast();$('cn').hidden=true;$('cv').hidden=false;
   const jt=now(),od=doc(castRef(),'o',d.t+'_'+uid+'_'+jt),p=new RTCPeerConnection(await ice()),r2=new MediaStream(),q=[];
-  vpc=p;$('cvv').srcObject=r2;
+  vpc=p;$('cvv').srcObject=r2;clearTimeout(cto2);cto2=setTimeout(()=>{if(vpc===p&&p.connectionState!=='connected'){toast('لم يصل البث. غالبًا خادم TURN لا يعمل، شغّل 🧪 فحص الاتصال من ⋮');closeCast()}},25000);p.onconnectionstatechange=()=>{if(p.connectionState==='connected')clearTimeout(cto2)};
   p.ontrack=e=>{r2.addTrack(e.track);if(e.track.kind==='video'&&'jitterBufferTarget' in e.receiver)e.receiver.jitterBufferTarget=0;$('cvv').play().catch(()=>{})};
   p.onicecandidate=e=>e.candidate&&addDoc(collection(od,'b'),e.candidate.toJSON());
   vun.push(onSnapshot(od,async s=>{
