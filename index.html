@@ -181,7 +181,7 @@ async function login(){
       const c=(await getDoc(cr)).data().clk;if(c)off=c.toMillis()-(t0+Date.now())/2}catch{}
     localStorage.n=n;localStorage.c=c;
     $('login').style.display='none';$('app').style.display='flex';
-    listen();listenCalls();typingListen();pinListen();notesListen();micCheck();castListen();
+    listen();listenCalls();typingListen();pinListen();notesListen();micCheck();castListen();turnListen();
   }catch(e){$('err').textContent='تعذّر الدخول: '+e.message}
   $('go').disabled=false;$('go').textContent='دخول';
 }
@@ -549,7 +549,7 @@ $('sp').onclick=()=>{
 /* ---------- أمان، أذونات، مفكرة، تثبيت، بحث، نسخة احتياطية ---------- */
 async function ice(){
   const b={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
-  b.iceServers.push(...TURN_SERVERS.map(v=>localStorage.tu?{...v,username:localStorage.tu,credential:localStorage.tc}:v),{urls:['turn:turn.anyfirewall.com:443?transport=tcp'],username:'webrtc',credential:'webrtc'},{urls:['turn:freestun.net:3478'],username:'free',credential:'free'});
+  b.iceServers.push(...TURN_SERVERS.map(v=>{const u=localStorage.tu||(turnCfg&&turnCfg.u),c=localStorage.tc||(turnCfg&&turnCfg.c);return u?{...v,username:u,credential:c}:v}),{urls:['turn:freestun.net:3478'],username:'free',credential:'free'});
   if(!TURN_URL)return b;
   try{return{iceServers:[...b.iceServers,...await(await fetch(TURN_URL)).json()]}}catch{return b}
 }
@@ -603,7 +603,7 @@ async function exportAll(){
   }catch{toast('تعذّر إنشاء النسخة')}
 }
 const MM=$('mm');
-[['🔍 بحث',searchToggle],['📝 المفكرة المشتركة',()=>$('nt').hidden=false],['📍 إرسال موقعي',loc],['💾 نسخة احتياطية',exportAll],['🔒 رمز PIN',setPin],['🔓 إلغاء رمز PIN',()=>{localStorage.removeItem('pin');toast('أُلغي القفل')}],['🧪 فحص الاتصال',netTest],['🔧 بيانات TURN',setTurn],['📺 بث شاشتي (من الكمبيوتر)',castOn],['🎞 جودة البث',setQ],['🎙️ إذن المايك',micPerm]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{MM.style.display='none';f()};MM.append(b)});
+[['🔍 بحث',searchToggle],['📝 المفكرة المشتركة',()=>$('nt').hidden=false],['📍 إرسال موقعي',loc],['💾 نسخة احتياطية',exportAll],['🔒 رمز PIN',setPin],['🔓 إلغاء رمز PIN',()=>{localStorage.removeItem('pin');toast('أُلغي القفل')}],['🧪 فحص الاتصال',netTest],['🔧 بيانات TURN',setTurn],['🔍 اكتشاف كلمة مرور TURN',findTurn],['📺 بث شاشتي (من الكمبيوتر)',castOn],['🎞 جودة البث',setQ],['🎙️ إذن المايك',micPerm]].forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{MM.style.display='none';f()};MM.append(b)});
 $('mb').onclick=e=>{e.stopPropagation();MM.style.display=MM.style.display==='flex'?'none':'flex'};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mm')&&e.target.id!=='mb')MM.style.display='none'});
 /* تصغير المكالمة ومشاركة الشاشة */
@@ -764,6 +764,29 @@ const R1=mkRot($('cvv')),R2=mkRot($('rv'));
 $('cr').onclick=R1.rot;$('cmr').onclick=R1.mirror;
 $('rr').onclick=e=>{e.stopPropagation();R2.rot()};
 $('cf').onclick=()=>{const e=$('cv');document.fullscreenElement?document.exitFullscreen():e.requestFullscreen&&e.requestFullscreen().catch(()=>{})};
+let turnCfg=null;
+const turnRef=()=>doc(db,'rooms',rid,'meta','turn');
+function turnListen(){onSnapshot(turnRef(),async s=>{const d=s.data();if(d&&d.d)try{turnCfg=await dec(d.d)}catch{}})}
+async function findTurn(){
+  if(!confirm('سأجرّب صيغًا مختلفة لكلمة المرور (الحروف l وI والرقم 1، وS و5، وB و8). قد يستغرق نصف دقيقة. متابعة؟'))return;
+  const user='000000002111916975',base='1c3lhfPRuLINw3p73SBJ',alt={'1':'1lI',l:'1lI',I:'1lI',S:'S5','5':'S5',B:'B8','8':'B8'};
+  let vars=[''];for(const ch of base)vars=vars.flatMap(v=>[...(alt[ch]||ch)].map(a=>v+a));
+  const ok=pw=>new Promise(res=>{
+    const p=new RTCPeerConnection({iceServers:[{urls:'turn:free.expressturn.com:3478',username:user,credential:pw}]});let done=false;
+    const fin=r=>{if(done)return;done=true;try{p.close()}catch{}res(r)};
+    p.onicecandidate=e=>{if(e.candidate&&/ typ relay/.test(e.candidate.candidate))fin(true)};
+    p.onicecandidateerror=e=>{if(e.url&&e.url.startsWith('turn'))fin(false)};
+    p.createDataChannel('x');p.createOffer().then(o=>p.setLocalDescription(o)).catch(()=>fin(false));
+    setTimeout(()=>fin(false),5000);
+  });
+  toast('جارٍ التجربة… لا تغلق الصفحة');
+  let found=null;
+  for(let i=0;i<vars.length&&!found;i+=9){const b=vars.slice(i,i+9),r=await Promise.all(b.map(ok));const k=r.indexOf(true);if(k>=0)found=b[k]}
+  if(!found)return alert('❌ لم أجد كلمة مرور صحيحة ضمن '+vars.length+' احتمالًا.\nانسخ اسم المستخدم وكلمة المرور من موقع ExpressTURN بأيقونة النسخ وأرسلهما لي نصًا.');
+  turnCfg={u:user,c:found};
+  try{await setDoc(turnRef(),{d:await enc(turnCfg)})}catch{}
+  alert('✅ وجدت كلمة المرور الصحيحة وحُفظت.\nستُستخدم تلقائيًا على كل أجهزتكم عند تحديث الصفحة.\nشغّل الآن 🧪 فحص الاتصال للتأكد.');
+}
 const AC=['#3DD6B0','#5AA9FF','#FF7AA8','#FFB547','#B58CFF'];
 const setAc=i=>{const r=document.documentElement.style;r.setProperty('--ac',AC[i]);r.setProperty('--ai','#08171C');localStorage.ac=i};
 setAc(+localStorage.ac||0);
