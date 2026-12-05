@@ -139,6 +139,7 @@ const firebaseConfig = {
   projectId: "our-private-chat-f8fb4",
   appId: "1:886518149769:web:5df90eee7731751945cc58"
 };
+const TURN_SERVERS=[{urls:['turn:free.expressturn.com:3478','turn:free.expressturn.com:3478?transport=tcp'],username:'000000002111916975',credential:'1c3lhfPRuLINw3p73SBJ'}]; // خادم ExpressTURN
 const TURN_URL=''; // رابط بيانات TURN من Metered (اختياري)
 const GIPHY_KEY='cnY8VDJgNDLJZQL4BdLMzU3SiFneeMR9';
 /* =================================== */
@@ -527,6 +528,7 @@ $('sp').onclick=()=>{
 /* ---------- أمان، أذونات، مفكرة، تثبيت، بحث، نسخة احتياطية ---------- */
 async function ice(){
   const b={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+  b.iceServers.push(...TURN_SERVERS);
   if(!TURN_URL)return b;
   try{return{iceServers:[...b.iceServers,...await(await fetch(TURN_URL)).json()]}}catch{return b}
 }
